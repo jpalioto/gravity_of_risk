@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{natbib}
+\usepackage{enumitem}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{\textbf{Gravity of Risk} \\ \large A Barrier-Coordinate Theory of Existential Risk Measurement}
+\author{John P.\ Alioto}
+\date{April 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Linear risk measures treat probability as a flat coordinate: every increment of $p$ is equal regardless of proximity to an absorbing boundary. We show this is a systematic measurement error with a specific, quantifiable structure. Using the ruin probability framework of classical ruin theory \citep{cramer1930,lundberg1903}, we define a barrier coordinate $s(p) = -\log(1-p)$ derived from the one-sided restriction of KL divergence to the absorbing boundary. We prove two structural results requiring no dynamical or directional assumptions: first, that any affine approximation in $p$ systematically underestimates barrier-coordinate increments, with exact error $\sum_{n \ge 2} \delta^n/n$ where $\delta$ is the fraction of remaining survival margin consumed (Proposition~\ref{prop:underestimation}); second, that the induced Bregman discrepancy is asymmetric, with the asymmetry cubic at leading order (Proposition~\ref{prop:asymmetry}).
+
+We then apply this structural layer to maintenance-limited non-equilibrium systems, adopting $a(z) > 0$ (uncontrolled worsening) as a thermodynamically motivated sign assumption. Using the viability-theoretic framework \citep{aubin1991}, we define the minimum maintenance power $m(z)$, the maintenance ratio $\rho = m/E$ (maintenance power over total available power), and a local maintenance frontier at $\rho = 1$ serving as a local energetic proxy for the viability kernel boundary. Kernel capture---being inside the constraint set but outside the viability kernel---is the condition where the system remains functional but every admissible trajectory terminates at the absorbing boundary.
+
+Under a log-barrier stress penalty, the shadow value of additional power is amplified by $(1 - \rho)^{-1}$ relative to flat models. Since position and drift are not generally observable from within the system, and the framework establishes that measurement error is one-sided and nonlinear, increasing available power is the least targeted local lever for reducing $\rho$. In regimes where maintenance burden scales superlinearly near the boundary, superlinear growth in energy output becomes necessary to keep $\rho$ bounded away from 1. The framework formally prices the tradeoffs between energy investment, maintenance cost, and proximity to the viability kernel boundary.
+\end{abstract}
+
+%----------------------------------------------------------------------
+\section{Motivation}
+%----------------------------------------------------------------------
+
+The starting observation is that quantities like p-doom are treated as probabilities but do not behave like probabilities. In raw probability units, the move from $p = 0.01$ to $p = 0.02$ and the move from $p = 0.98$ to $p = 0.99$ are both increments of $0.01$. But they are not equivalent with respect to remaining survival margin: the second move consumes half of the remaining margin; the first does not. Everyone who works with existential risk knows this intuitively. The present work formalizes it.
+
+The formalization: near an absorbing boundary, a natural way to encode proximity is with a convex barrier generator $\phi(p)$ that diverges as $p \to 1^-$. In this work we choose $\phi(p) = -\log(1-p)$, whose induced Bregman divergence \citep{bregman1967} supplies the directed discrepancy measure. This choice follows from a standard route through information geometry \citep{amari1985}: the Fisher information metric provides the natural metric on probability space, KL divergence is its finite-distance extension, and the one-sided restriction to the absorbing boundary yields the log-barrier. These are borrowed objects. The novelty is not in the scalar transform.
+
+p-doom is not fundamental to the framework. Any quantity on $[0,1)$ with an absorbing boundary at 1 exhibits this structure. The framework is about absorbing boundaries and the incorrect application of linear measurement to risk near such boundaries, not about AI risk specifically. In the case of AI, the sign of the drift---whether AGI causes or prevents viability capture---cannot be determined from within the framework. That undetermined bias becomes important in Part~II.
+
+The control-theoretic layer borrows from viability theory \citep{aubin1991}: the relevant horizon is the viability kernel boundary, defined by bounded control rather than by causal structure. The operational insight is simpler: once the structural layer fixes the nonlinear coordinate, local derivatives are sufficient to price marginal interventions even when global state is not observable. In that sense, the framework does not require exact knowledge of global position or full dynamical structure in order to make locally meaningful comparisons. The pricing formula and the synthesis chain $p_T(x) \to s(x) \to m(\cdot) \to \rho(\cdot) \to V(E)$ are the novel contributions.
+
+What makes the framework operational is a single bias: a thermodynamically motivated sign assumption. For maintenance-limited non-equilibrium systems---organisms, institutions, civilizations---the assumption that uncontrolled worsening exists ($a(z) > 0$) is a model specialization, not a result of the structural layer and not a universal law. With that one bias, the framework produces an observable ($\rho$), a frontier ($\rho = 1$), a pricing correction, and a robust local action. Without it, the structural layer still proves that linear risk measures are systematically wrong near the boundary, but produces no operational content. The exact position and drift are not generally observable from within the system. The bias is what makes the framework useful despite that fact.
+
+%======================================================================
+\part{Structural Layer}
+%======================================================================
+
+We formalize the structural layer using the ruin probability framework of classical ruin theory \citep{cramer1930,lundberg1903}. From the ruin probability and its induced barrier coordinate, we derive two propositions: systematic underestimation of barrier-coordinate increments by affine approximation (Proposition~\ref{prop:underestimation}), and asymmetry of the induced Bregman discrepancy (Proposition~\ref{prop:asymmetry}). Both results are sign-agnostic---they hold regardless of drift direction or dynamics.
+
+%----------------------------------------------------------------------
+\section{Foundations: State, Ruin, and Barrier Coordinate}
+%----------------------------------------------------------------------
+
+Let $X$ be the system state space and let $R \subset X$ be an absorbing ruin set. For a fixed horizon $T > 0$, define the ruin probability
+\begin{equation}
+p_T(x) := \Pr_x(\tau_R \le T) \in [0,1], \qquad \tau_R := \inf\{t \ge 0 : x_t \in R\}.
+\end{equation}
+Define the barrier coordinate
+\begin{equation}
+s(x) := -\log\bigl(1 - p_T(x)\bigr) \in [0, \infty],
+\end{equation}
+with the convention $s(x) = +\infty$ when $p_T(x) = 1$.
+
+The map $x \mapsto p_T(x)$ depends on the underlying stochastic law governing the system and on the chosen horizon $T$. Different horizons produce different ruin probabilities, different barrier coordinates, and therefore different measurements. The scalarization from state space $X$ to $p \in [0,1]$ is a modeling choice, not a free consequence of the absorbing boundary.
+
+\paragraph{Choice of barrier function.} Define the survival function $S(p) := 1 - p$ and the barrier coordinate
+\begin{equation}
+s(p) := -\log S(p) = -\log(1-p), \qquad \phi := s.
+\end{equation}
+The induced Bregman divergence is
+\begin{equation}
+D_\phi(p \| q) = \phi(p) - \phi(q) - \phi'(q)(p - q).
+\end{equation}
+
+The object $s(p)$ is simultaneously the negative log-survival, the cumulative hazard (survival analysis), the self-information of survival (information theory), and the canonical self-concordant barrier on $[0,1)$ (optimization). These are convergent characterizations of a single known object. This work does not claim novelty for the scalar transform. It uses it as the structural layer and locates its contribution in the dynamic specialization and the synthesis chain $p_T(x) \to s(x) \to m(\cdot) \to \rho(\cdot) \to V(E)$.
+
+The log-barrier arises naturally as the one-sided restriction of KL divergence to the absorbing boundary. Other convex functions divergent at $p = 1$ would preserve the qualitative results (one-signed bias, asymmetry, divergence) while changing the specific coefficients. The log-barrier is used because it models the observed data and the conceptual requirements, not because it is the unique correct choice.
+
+%----------------------------------------------------------------------
+\section{Barrier-Coordinate Underestimation}
+%----------------------------------------------------------------------
+
+\begin{proposition}[Barrier-Coordinate Underestimation]\label{prop:underestimation}
+Fix $0 \le q < p < 1$ and let $s(p) = -\log(1 - p)$. The exact barrier-coordinate increment from $q$ to $p$ is
+\begin{equation}
+\Delta_s(q, p) := s(p) - s(q) = \log\frac{1 - q}{1 - p}.
+\end{equation}
+The first-order affine approximation at $q$ is
+\begin{equation}
+\ell_q(p) := s'(q)(p - q) = \frac{p - q}{1 - q}.
+\end{equation}
+Then
+\begin{equation}
+\Delta_s(q, p) > \ell_q(p) \quad \text{for every } p > q.
+\end{equation}
+Moreover, the underestimation error
+\begin{equation}
+e_q(p) := \Delta_s(q, p) - \ell_q(p)
+\end{equation}
+is strictly increasing in $p$ and diverges as $p \to 1^-$.
+\end{proposition}
+
+\begin{proof}
+Since $s''(p) = (1 - p)^{-2} > 0$, the barrier coordinate is strictly convex, so every tangent line underestimates it away from the tangency point. Explicitly,
+\begin{equation}
+e_q'(p) = \frac{1}{1 - p} - \frac{1}{1 - q} = \frac{p - q}{(1 - p)(1 - q)} > 0,
+\end{equation}
+and therefore $e_q(p)$ increases monotonically for $p > q$. As $p \to 1^-$, $\Delta_s(q, p) \to \infty$ while $\ell_q(p)$ remains finite, so $e_q(p) \to \infty$.
+\end{proof}
+
+\paragraph{Quantitative form.} Define the normalized step
+\begin{equation}
+\delta := \frac{p - q}{1 - q} \in (0, 1),
+\end{equation}
+representing the fraction of remaining survival margin consumed by moving from $q$ to $p$. Then
+\begin{equation}
+\Delta_s(q, p) = -\log(1 - \delta), \qquad \ell_q(p) = \delta,
+\end{equation}
+and the underestimation error has the exact series expansion
+\begin{equation}\label{eq:error-series}
+e_q(p) = -\log(1 - \delta) - \delta = \sum_{n=2}^{\infty} \frac{\delta^n}{n} = \frac{\delta^2}{2} + \frac{\delta^3}{3} + \cdots
+\end{equation}
+The leading-order error is quadratic: $e_q(p) \approx \delta^2/2$ for small $\delta$. The exact bounds are
+\begin{equation}
+\frac{\delta^2}{2} \le e_q(p) \le \frac{\delta^2}{2(1 - \delta)}.
+\end{equation}
+The lower bound is the first term of a positive series. The upper bound follows from $\delta^n/n \le \delta^n/2$ for all $n \ge 2$, giving $e_q(p) \le \frac{1}{2}\sum_{n=2}^{\infty}\delta^n = \delta^2/[2(1-\delta)]$.
+
+\paragraph{Interpretation.} Any framework that substitutes local affine increments in $p$ for increments in $s = -\log(1 - p)$ inherits a one-signed error: it systematically understates barrier-coordinate increments toward the absorbing boundary, and the understatement grows without bound as the boundary is approached. The error is exactly quantified by the series above and is bounded between the quadratic terms $\delta^2/2$ and $\delta^2/[2(1-\delta)]$.
+
+Standard linear risk measures are local affine approximations in $p$. They are not wrong because human cognition is biased. They are wrong because they linearize the wrong coordinate.
+
+%----------------------------------------------------------------------
+\section{Bregman Asymmetry}
+%----------------------------------------------------------------------
+
+\begin{proposition}[Bregman Asymmetry]\label{prop:asymmetry}
+For $\phi(p) = -\log(1 - p)$ and $0 \le q < p < 1$, the Bregman divergences are:
+\begin{align}
+D_\phi(p \| q) &= \log\frac{1 - q}{1 - p} - \frac{p - q}{1 - q}, \\
+D_\phi(q \| p) &= -\log\frac{1 - q}{1 - p} + \frac{p - q}{1 - p}.
+\end{align}
+Both are non-negative, and $D_\phi(q \| p) > D_\phi(p \| q)$.
+\end{proposition}
+
+\begin{proof}
+Define $\Delta(p,q) := D_\phi(q \| p) - D_\phi(p \| q)$. Substituting:
+\begin{equation}
+\Delta = -2\log\frac{1-q}{1-p} + \frac{p-q}{1-p} + \frac{p-q}{1-q}.
+\end{equation}
+Let $r := (1-q)/(1-p) > 1$ (since $p > q$). Then $p - q = (1-q)(1 - 1/r)$, and substitution yields:
+\begin{equation}
+\Delta = r - \frac{1}{r} - 2\log r.
+\end{equation}
+Define $f(r) := r - 1/r - 2\log r$. Then $f(1) = 0$ and
+\begin{equation}
+f'(r) = 1 + \frac{1}{r^2} - \frac{2}{r} = \left(1 - \frac{1}{r}\right)^2 \ge 0,
+\end{equation}
+with equality only at $r = 1$. Since $f(1) = 0$ and $f'(r) > 0$ for all $r > 1$, we have $f(r) > 0$ for all $r > 1$, hence $\Delta > 0$.
+\end{proof}
+
+\paragraph{Quantitative form.} Using the normalized step $\delta = (p-q)/(1-q)$:
+\begin{align}
+D_\phi(p \| q) &= -\log(1 - \delta) - \delta = \sum_{n=2}^{\infty} \frac{\delta^n}{n}, \label{eq:forward-bregman} \\
+D_\phi(q \| p) &= \log(1 - \delta) + \frac{\delta}{1 - \delta} = \sum_{n=2}^{\infty} \frac{n-1}{n}\,\delta^n. \label{eq:reverse-bregman}
+\end{align}
+
+Note that $D_\phi(p \| q) = e_q(p)$ exactly: the underestimation error of Proposition~\ref{prop:underestimation} is the forward Bregman divergence. This is not a coincidence---the Bregman divergence of a convex function is by definition the error of its first-order Taylor approximation. Propositions~\ref{prop:underestimation} and~\ref{prop:asymmetry} are therefore two views of the same object: Proposition~\ref{prop:underestimation} characterizes its magnitude, Proposition~\ref{prop:asymmetry} characterizes the asymmetry between the forward and reverse directions.
+
+Therefore
+\begin{equation}
+\Delta = D_\phi(q \| p) - D_\phi(p \| q) = \sum_{n=3}^{\infty} \frac{n-2}{n}\,\delta^n = \frac{\delta^3}{3} + \frac{\delta^4}{2} + \cdots
+\end{equation}
+The asymmetry is \emph{cubic} in the normalized step. For small moves ($\delta \ll 1$), the two divergences are nearly equal. The asymmetry becomes significant for larger moves or for moves near the boundary (where a fixed $p - q$ produces a large $\delta$ because $1 - q$ is small).
+
+\paragraph{Interpretation.} The barrier-induced directed discrepancy is asymmetric: $D_\phi(q \| p) > D_\phi(p \| q)$ for $p > q$. This is a property of the convex barrier on $[0,1)$, requiring no dynamical or directional assumptions.
+
+Interpreting this asymmetry as ``recovery costs more than damage'' requires an additional dynamical or energetic model connecting barrier-coordinate discrepancy to physical cost. The structural layer establishes the asymmetry; the dynamic specialization (Part~II) gives it operational meaning.
+
+%----------------------------------------------------------------------
+\section{What the Structural Layer Does and Does Not Say}
+%----------------------------------------------------------------------
+
+Propositions~\ref{prop:underestimation} and~\ref{prop:asymmetry} are the complete content of the structural layer. They require only a scalar ruin coordinate on $[0,1)$ with absorbing endpoint.
+
+The structural layer is agnostic about whether the system is moving toward or away from the boundary, whether any drift exists, whether the system is controlled or uncontrolled, what generates risk, and what domain the system operates in.
+
+Without a dynamical assumption, the structural layer produces no predictions, no optimal actions, no pricing corrections, and no policy implications. It is a measurement result: linear approximations in $p$ systematically underestimate the barrier coordinate $s$, and the barrier-induced discrepancy measure is asymmetric.
+
+To produce operational content, the structural layer requires a dynamic specialization---an assumption about how the system moves through the space the structural layer describes.
+
+%----------------------------------------------------------------------
+\section{Related Work}
+%----------------------------------------------------------------------
+
+The barrier coordinate $s = -\log(1-p)$ appears as the cumulative hazard function in survival analysis, as the self-concordant barrier in interior-point optimization \citep{nesterov1994}, and as the self-information of survival in information theory. The information-geometric lineage (Fisher metric $\to$ KL divergence $\to$ one-sided restriction) is described in Section~1.
+
+Viability theory \citep{aubin1991} and the control-barrier-function literature \citep{ames2019} provide the control-theoretic foundation for Part~II. The toy model's enforcement of $z < 1$ via bounded admissible control is a control barrier function in the sense of \citet{ames2019}. Nonlinear transforms of default probability appear in finance as distance-to-default measures; the Merton model \citep{merton1974} maps bounded default probability into an unbounded coordinate using the inverse normal CDF, serving as the canonical economic predecessor to the barrier coordinate used here.
+
+The role of surplus energy as a cross-domain constraint on system persistence appears in the EROI literature and in Tainter's theory of civilizational collapse \citep{tainter1988}. Part~II is in significant part a formal mathematical treatment of Tainter's thesis: civilizations collapse when the marginal cost of maintaining complexity exceeds available energy. The maintenance ratio $\rho = m/E$ and the frontier at $\rho = 1$ are Tainter's argument expressed as a control problem.
+
+The empirical challenge of detecting proximity to a viability boundary without direct state observation connects to the critical slowing down literature \citep{scheffer2009}. Systems approaching a critical transition exhibit rising variance and autocorrelation in observable outputs---an indirect signature of $\rho \to 1$ that does not require estimating $m$ directly.
+
+%======================================================================
+\part{Dynamic Specialization}
+%======================================================================
+
+We introduce dynamics using the viability-theoretic framework \citep{aubin1991}. From a controlled drift model and a thermodynamically motivated sign assumption, we derive an observable maintenance ratio $\rho$, a local energetic proxy for the viability kernel boundary at $\rho = 1$, and a shadow-value amplification formula for additional power.
+
+%----------------------------------------------------------------------
+\section{The Dynamic Assumption}
+%----------------------------------------------------------------------
+
+Let $z(t) \in [0,1)$ denote a coarse-grained scalar ruin-coordinate state, distinct from the Part~I ruin probability $p_T(x)$. The dynamic framework
+\begin{equation}
+\dot{z} = a(z) - b(z, u), \qquad u \in \mathcal{U},
+\end{equation}
+where $a(z)$ is uncontrolled drift, $b(z, u)$ is control-induced reduction, and $c(u)$ is the power cost of control, admits any sign of $a$. The structural layer and the dynamic framework are both sign-agnostic.
+
+For Part~II, we restrict attention to maintenance-limited non-equilibrium systems and adopt $a(z) > 0$ as a thermodynamically motivated sign assumption. This is a model specialization, not a result of Part~I and not a universal law. It applies to systems whose maintenance requires continuous energy expenditure---organisms, institutions, civilizations, ecosystems. In the absence of active intervention, their ruin coordinate increases. They must expend energy to hold position.
+
+With this assumption, the structural layer's measurement result acquires directional content: the direction of systematic underestimation (toward the boundary) is the same direction as uncontrolled drift. The error in measurement and the direction of uncontrolled movement are aligned.
+
+%----------------------------------------------------------------------
+\section{The Observable}
+%----------------------------------------------------------------------
+
+Define the minimum maintenance power as an extended-real quantity:
+\begin{equation}
+m(z) := \inf\{c(u) : a(z) - b(z, u) \le 0\} \in [0, \infty],
+\end{equation}
+with $m(z) = +\infty$ if the feasible set $\{u : a(z) - b(z,u) \le 0\}$ is empty (no admissible control can prevent worsening at state $z$).
+
+Let $E(z) > 0$ denote total available power at the current state, and define the local maintenance ratio
+\begin{equation}
+\rho(z) := \frac{m(z)}{E(z)} \in [0, \infty].
+\end{equation}
+
+\paragraph{On observability.} $E$ is in principle measurable---total energy output, total revenue, total metabolic rate, depending on domain. $m(z)$ is a theoretical object: the infimum over admissible controls. In practice it is not directly observed but must be estimated. Constructing a valid estimator $\hat{m}$---and therefore an operational $\hat{\rho} = \hat{m}/E$---is the primary empirical challenge for any application of the framework. Identification strategies will be domain-specific and must be justified independently in each application.
+
+%----------------------------------------------------------------------
+\section{The Local Maintenance Frontier}
+%----------------------------------------------------------------------
+
+\begin{definition}
+The local maintenance frontier is
+\begin{equation}
+H_{\mathrm{loc}} := \{z : \rho(z) = 1\}.
+\end{equation}
+\end{definition}
+
+\begin{lemma}
+The following trichotomy is immediate from the definitions:
+\begin{itemize}[nosep]
+\item If $\rho(z) < 1$, there exists an admissible local control whose power cost does not exceed available power and for which $\dot{z} \le 0$.
+\item If $\rho(z) > 1$ (including $\rho(z) = \infty$), no admissible local control at the current power budget can satisfy $\dot{z} \le 0$.
+\item If $\rho(z) = 1$, the system is exactly at the local stabilization margin.
+\end{itemize}
+\end{lemma}
+
+Crossing $H_{\mathrm{loc}}$ is not instant ruin. It means that local stabilization is no longer energetically feasible without external reserves, structural reconfiguration, or a change in the dynamics. Before the frontier: the system has stabilization margin. At the frontier: the margin is zero. Beyond it: every admissible local action still permits worsening.
+
+The frontier is operationally deceptive because the criterion is energetic, not symptomatic. A system may remain outwardly functional while its stabilization margin shrinks toward zero. The crossing need not announce itself through a discrete event. It is the disappearance of local surplus.
+
+This is a local result, not a full viability theorem. Global survival depends on the full state dynamics, admissible controls, reserves, and path dependence.
+
+\paragraph{Connection to ruin theory and viability theory.} Part~I borrows from classical ruin theory (Cram\'er-Lundberg): the ruin set $R$, the hitting time $\tau_R$, and the ruin probability $p_T(x)$ are standard actuarial objects. Part~II borrows from viability theory \citep{aubin1991}: the constraint set $K = X \setminus R$, the viability kernel (the largest subset of $K$ from which at least one admissible control trajectory remains in $K$ forever), and the viability kernel boundary. The local maintenance frontier $H_{\mathrm{loc}}$ is a local energetic proxy for the viability kernel boundary. Kernel capture---being outside the viability kernel while still inside $K$---is the condition where $\rho > 1$ is sustained: no feasible reallocation of power restores $\rho < 1$. The system remains inside $K$ (it looks functional) but every admissible trajectory eventually reaches $R$. This is the formalization of the observation that a system can be operationally intact and dynamically doomed simultaneously.
+
+%----------------------------------------------------------------------
+\section{Trajectory Taxonomy}
+%----------------------------------------------------------------------
+
+It is useful to classify trajectories heuristically by the behavior of $\rho(t)$:
+
+\paragraph{Declining} ($\rho$ increasing monotonically). Energy growth is sublinear relative to maintenance cost growth. No stable operating point exists. Terminal trajectory absent intervention.
+
+\paragraph{Stable} ($\rho$ oscillating around a bounded value). Energy growth approximately matches maintenance cost growth. The system persists at its current distance from the frontier, provided shocks remain within the stabilization margin. Whether this constitutes indefinite survival depends on additional assumptions about shock distributions, reserve adequacy, and closed-loop control stability.
+
+\paragraph{Expanding} ($\rho$ decreasing). Energy growth exceeds maintenance cost growth. The system moves away from the frontier. Surplus grows.
+
+These are descriptive categories, not proved stability results.
+
+%----------------------------------------------------------------------
+\section{Energy Growth (Conditional Result)}
+%----------------------------------------------------------------------
+
+Assume near the boundary the maintenance cost scales as
+\begin{equation}
+m(z) \sim C(1 - z)^{-\alpha}, \qquad \alpha > 0,
+\end{equation}
+and along the relevant trajectory
+\begin{equation}
+1 - z(t) \sim K t^{-\gamma}, \qquad \gamma > 0.
+\end{equation}
+Then $m(t) \sim C K^{-\alpha} t^{\alpha\gamma}$. To keep $\rho(t) = m(t) / E(t)$ bounded away from 1:
+\begin{equation}
+E(t) = \Omega(t^{\alpha\gamma}).
+\end{equation}
+Superlinear energy growth is necessary when $\alpha\gamma > 1$. When $\alpha\gamma \le 1$, linear or sublinear growth may suffice.
+
+Under the condition $\alpha\gamma > 1$: increasing $E$ reduces $\rho$ at every point without requiring knowledge of position, drift structure, or risk composition. Reducing $m$ typically requires targeted knowledge of the relevant deterioration mechanisms. Increasing $E$ is the less targeted lever. This is a comparative statics result, not an unconditional theorem.
+
+%----------------------------------------------------------------------
+\section{The Pricing Formula}
+%----------------------------------------------------------------------
+
+Let the system's stress penalty be a convex increasing function
+\begin{equation}
+\Psi : [0, 1) \to \mathbb{R}_+, \qquad \rho = \frac{m}{E}.
+\end{equation}
+The marginal value of an increase in available power, holding current maintenance burden $m$ fixed at the margin:
+\begin{equation}
+V(E) := -\frac{d}{dE}\Psi\!\left(\frac{m}{E}\right) = \Psi'(\rho)\frac{\rho}{E}.
+\end{equation}
+Using the log-barrier consistently:
+\begin{equation}
+\Psi(\rho) = -\log(1 - \rho),
+\end{equation}
+\begin{equation}
+V_{\log}(E) = \frac{\rho}{E(1 - \rho)}.
+\end{equation}
+Relative to the flat proxy $V_{\mathrm{flat}} = \rho / E$, the amplification factor is
+\begin{equation}
+\frac{V_{\log}}{V_{\mathrm{flat}}} = \frac{1}{1 - \rho}.
+\end{equation}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}cc@{}}
+\toprule
+$\rho$ & Amplification \\
+\midrule
+0.1  & $1.11\times$ \\
+0.3  & $1.43\times$ \\
+0.5  & $2\times$ \\
+0.7  & $3.33\times$ \\
+0.8  & $5\times$ \\
+0.9  & $10\times$ \\
+0.95 & $20\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Shadow-value amplification factor $(1-\rho)^{-1}$ by maintenance ratio.}
+\end{table}
+
+Under the penalty specification $\Psi(\rho) = -\log(1 - \rho)$, and holding current maintenance burden fixed at the margin, the shadow value of additional power is amplified by $(1 - \rho)^{-1}$ relative to the flat proxy. The amplification is one-signed, monotonically increasing with $\rho$, and divergent as $\rho \to 1$.
+
+Once energy investment changes $m$, changes the dynamics, or changes the feasible control set, the ceteris paribus condition no longer holds and the statement becomes model-dependent.
+
+%----------------------------------------------------------------------
+\section{Toy Model}
+%----------------------------------------------------------------------
+
+This toy model is intended as a local illustration near the maintenance frontier, not as a globally valid probability law on the full interval $[0,1]$.
+
+\paragraph{Dynamics:}
+\begin{equation}
+\dot{z} = \frac{a}{1 - z} - u, \qquad 0 \le u \le E, \qquad c(u) = u.
+\end{equation}
+
+\paragraph{Maintenance power:} $m(z) = a/(1 - z)$.
+
+\paragraph{Maintenance ratio:} $\rho(z) = a / [E(1 - z)]$.
+
+\paragraph{Local maintenance frontier:} $z^* = 1 - a/E$, when $E > a$.
+
+\paragraph{Barrier coordinate dynamics:}
+\begin{equation}
+\dot{s} = \frac{a}{(1 - z)^2} - \frac{u}{1 - z}.
+\end{equation}
+
+\paragraph{Pricing:}
+\begin{equation}
+V_{\log}(E) = \frac{\rho}{E(1 - \rho)}.
+\end{equation}
+
+As $z \to z^*$, $V_{\log}$ diverges while the flat proxy does not. The toy model illustrates the local frontier, barrier amplification, and shadow-pricing behavior in closed form.
+
+%----------------------------------------------------------------------
+\section{Research Agenda: Empirical Predictions}
+%----------------------------------------------------------------------
+
+The following are conceptual predictions derivable from the framework. Each requires, for any specific domain, explicit specification of: the state $x$, the ruin set $R$, the horizon $T$, an estimator $\hat{m}$ for maintenance power, a measurement of $E$, a proxy or estimate $\hat{\rho}$, and a specific regression or falsification design.
+
+\paragraph{1. Asymmetry ratio.} If a domain-specific cost functional is approximately proportional to barrier-coordinate discrepancy, then recovery-versus-damage cost asymmetry should exceed unity and increase with normalized step size $\delta$. The cubic scaling of the asymmetry (Proposition~\ref{prop:asymmetry}) predicts that the effect is negligible for small perturbations and becomes significant for large shocks or near-boundary states. The flat prediction is symmetric cost (ratio of unity). This is testable wherever round-trip cost data exists.
+
+\paragraph{2. Cross-sectional energy investment.} Entities with higher $\hat{\rho}$ should, under barrier-corrected rationality, invest disproportionately more in energy. The flat model predicts proportional investment. The barrier model predicts convex scaling with amplification $(1 - \hat{\rho})^{-1}$.
+
+\paragraph{3. Post-shock response.} After a shock increasing $\hat{\rho}$, the barrier-corrected rational investment response is amplified by $(1 - \hat{\rho})^{-1}$ relative to the flat prediction. Observed under-response is the mispricing made visible.
+
+\paragraph{4. Maintenance ratio trajectories.} Systems approaching collapse should exhibit $\hat{\rho}$ trending toward 1. Testable against historical data on aging organisms, declining firms, and contracting polities, given domain-appropriate estimators for $\hat{m}$ and $E$. Where direct estimation of $\hat{m}$ is infeasible, rising variance and autocorrelation in system observables---the critical slowing down signature \citep{scheffer2009}---may serve as an indirect proxy for $\rho \to 1$.
+
+%----------------------------------------------------------------------
+\section{Operational Conclusion}
+%----------------------------------------------------------------------
+
+The framework's epistemic constraints shape its operational implication. The system cannot in general rely on having sufficiently precise targeted knowledge of position, drift structure, or the specific deterioration mechanisms that would allow direct reduction of the numerator of $\rho$. By contrast, increasing the denominator of $\rho$---total available power $E$---decreases $\rho$ pointwise wherever maintenance requirements are held fixed at the margin.
+
+Under the dynamic specialization, the maintenance burden is assumed to steepen near the boundary. Under the scaling condition
+\begin{equation}
+m(z) \sim C(1-z)^{-\alpha}, \qquad 1-z(t) \sim Kt^{-\gamma},
+\end{equation}
+this implies
+\begin{equation}
+m(t) \sim C K^{-\alpha} t^{\alpha\gamma},
+\end{equation}
+so superlinear growth in $E$ becomes necessary whenever $\alpha\gamma > 1$ in order to keep $\rho(t)$ bounded away from 1.
+
+This does not make nonlinear energy growth a universal law or a globally optimal policy. It identifies it as the least targeted local lever available under the model's epistemic constraints and scaling assumptions: when exact state information is unavailable, and when proximity costs steepen nonlinearly, increasing the resource that enters the denominator is the most generic way to preserve stabilization margin.
+
+%----------------------------------------------------------------------
+\section{Summary}
+%----------------------------------------------------------------------
+
+\textbf{Part~I} requires a scalar ruin coordinate on $[0,1)$ with absorbing endpoint and proves two things: linear approximations in $p$ systematically underestimate barrier-coordinate increments, with exact error $\sum_{n \ge 2} \delta^n/n$ bounded between $\delta^2/2$ and $\delta^2/[2(1-\delta)]$; and the barrier-induced directed discrepancy is asymmetric, with the asymmetry cubic in the normalized step ($\delta^3/3$ at leading order). These hold regardless of dynamics, direction, or domain.
+
+\textbf{Part~II} restricts attention to maintenance-limited non-equilibrium systems, adopting $a(z) > 0$ as a thermodynamically motivated sign assumption. This turns the sign-agnostic structural layer into a scoped operational theory: an observable ratio ($\rho = m/E$), a local maintenance frontier ($\rho = 1$) serving as a local energetic proxy for the viability kernel boundary, and a shadow-value amplification formula for additional power. Under the dynamic and scaling assumptions, increasing available power is the least targeted local lever for reducing $\rho$, and superlinear growth becomes necessary in regimes where maintenance burden steepens sufficiently near the boundary.
+
+The structural layer establishes that linear risk measurement is wrong in a specific direction by a quantifiable amount. The bias choice identifies the class of systems for which this matters. Together they produce a pricing correction: the shadow value of additional power is amplified by $(1-\rho)^{-1}$ relative to flat models, and the tradeoffs within this system---between energy investment, maintenance cost, and proximity to the viability kernel boundary---are formally priced.
+
+%----------------------------------------------------------------------
+\bibliographystyle{apalike}
+
+\begin{thebibliography}{10}
+
+\bibitem[Amari, 1985]{amari1985}
+Amari, S. (1985).
+\newblock {\em Differential-Geometric Methods in Statistics}.
+\newblock Lecture Notes in Statistics, Vol.~28. Springer-Verlag.
+
+\bibitem[Ames et~al., 2019]{ames2019}
+Ames, A.~D., Coogan, S., Egerstedt, M., Notomista, G., Sreenath, K., \& Tabuada, P. (2019).
+\newblock Control barrier functions: Theory and applications.
+\newblock {\em 2019 18th European Control Conference (ECC)}, 3420--3431.
+
+\bibitem[Aubin, 1991]{aubin1991}
+Aubin, J.-P. (1991).
+\newblock {\em Viability Theory}.
+\newblock Birkh\"auser, Boston.
+
+\bibitem[Bregman, 1967]{bregman1967}
+Bregman, L.~M. (1967).
+\newblock The relaxation method of finding the common point of convex sets and its application to the solution of problems in convex programming.
+\newblock {\em USSR Computational Mathematics and Mathematical Physics}, 7(3):200--217.
+
+\bibitem[Cram\'er, 1930]{cramer1930}
+Cram\'er, H. (1930).
+\newblock On the mathematical theory of risk.
+\newblock In {\em F\"ors\"akringsaktiebolaget Skandias Festskrift}. Centraltryckeriet, Stockholm.
+
+\bibitem[Lundberg, 1903]{lundberg1903}
+Lundberg, F. (1903).
+\newblock {\em Approximerad Framst\"allning af Sannolikhetsfunktionen: \AA terf\"ors\"akring af Kollektivrisker}.
+\newblock Doctoral thesis, Almqvist \& Wiksell, Uppsala.
+
+\bibitem[Merton, 1974]{merton1974}
+Merton, R.~C. (1974).
+\newblock On the pricing of corporate debt: The risk structure of interest rates.
+\newblock {\em Journal of Finance}, 29(2):449--470.
+
+\bibitem[Nesterov \& Nemirovski, 1994]{nesterov1994}
+Nesterov, Y. \& Nemirovski, A. (1994).
+\newblock {\em Interior-Point Polynomial Algorithms in Convex Programming}.
+\newblock SIAM Studies in Applied Mathematics, Vol.~13. SIAM, Philadelphia.
+
+\bibitem[Scheffer et~al., 2009]{scheffer2009}
+Scheffer, M., Bascompte, J., Brock, W.~A., Brovkin, V., Carpenter, S.~R., Dakos, V., Held, H., van Nes, E.~H., Rietkerk, M., \& Sugihara, G. (2009).
+\newblock Early-warning signals for critical transitions.
+\newblock {\em Nature}, 461:53--59.
+
+\bibitem[Tainter, 1988]{tainter1988}
+Tainter, J.~A. (1988).
+\newblock {\em The Collapse of Complex Societies}.
+\newblock New Studies in Archaeology. Cambridge University Press.
+
+\end{thebibliography}
+
+\end{document}
